@@ -1,0 +1,25 @@
+[[mgr.prepend_keymap]]
+on = ["<Up>"]
+run = "arrow -1"
+
+[[mgr.prepend_keymap]]
+on = ["<Down>"]
+run = "arrow 1"
+
+[[mgr.prepend_keymap]]
+on = ["<Enter>"]
+run = "open"
+
+[[mgr.prepend_keymap]]
+on = ["<Backspace>"]
+run = "leave"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>"]
+run = "toggle"
+
+[[mgr.prepend_keymap]]
+on = ["q"]
+run = "quit"
+
+

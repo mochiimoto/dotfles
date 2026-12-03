@@ -1,0 +1,106 @@
+{
+  "logo": {
+    "type": "kitty",
+    "source": "~/.config/fastfetch/imager.png",
+    "height": 14,
+    "padding": {
+      "top": 2,
+      "left": 2
+    }
+  },
+
+  "display": {
+    "key": {
+      "width": 15
+    },
+    "color": "#c0caf5",
+    "separator": "~>"
+  },
+
+  "modules": [
+    "break",
+    {
+      "type": "title",
+      "format": "{1}@{2}",
+      "color": "#bb9af7"
+    },
+    "separator",
+    {
+      "type": "os",
+      "key": "OS       ",
+      "keyColor": "#7aa2f7",
+      "format": "{1}"
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel   ",
+      "keyColor": "#7aa2f7",
+      "format": "{1} {2}"
+    },
+    {
+      "type": "wm",
+      "key": "WM       ",
+      "keyColor": "#7aa2f7",
+      "format": "{1}"
+    },
+    {
+      "type": "shell",
+      "key": "Shell    ",
+      "keyColor": "#7aa2f7",
+      "format": "{1}"
+    },
+    {
+      "type": "terminal",
+      "key": "Terminal ",
+      "keyColor": "#7aa2f7",
+      "format": "{1}"
+    },
+    "break",
+    {
+      "type": "uptime",
+      "key": "Uptime   ",
+      "keyColor": "#7aa2f7"
+    },
+    {
+      "type": "board",
+      "key": "Device   ",
+      "keyColor": "#7aa2f7",
+      "format": "{2}"
+    },
+    {
+      "type": "bios",
+      "key": "BIOS     ",
+      "keyColor": "#7aa2f7",
+      "format": "{2}"
+    },
+    {
+      "type": "cpu",
+      "key": "CPU      ",
+      "temp": true,
+      "showPeCoreCount": true,
+      "keyColor": "#7aa2f7",
+      "format": "{1}"
+    },
+    {
+      "type": "gpu",
+      "key": "GPU      ",
+      "temp": true,
+      "keyColor": "#7aa2f7",
+      "format": "{1} {2}"
+    },
+    {
+      "type": "memory",
+      "key": "RAM      ",
+      "temp": true,
+      "keyColor": "#7aa2f7",
+      "format": "{1} / {2} {3}"
+    },
+    "break",
+    {
+      "type": "disk",
+      "key": "Disk     ",
+      "keyColor": "#7aa2f7",
+      "format": "{1} / {2} {3}"
+    }
+  ]
+}

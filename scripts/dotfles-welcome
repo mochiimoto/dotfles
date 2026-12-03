@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Mochii // dotfles // welcome
+# First-login cheat sheet and post-install checklist.
+set -u
+
+DOCS="${HOME}/.local/share/dotfles/docs"
+
+mark_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfles"
+mark_file="$mark_dir/welcomed"
+
+mark_seen() {
+    mkdir -p "$mark_dir" 2>/dev/null || true
+    : >"$mark_file" 2>/dev/null || true
+}
+
+# First-login mode: show the welcome screen once. The "seen" marker is only
+# written once the window (or fallback notification) was actually shown.
+if [[ "${1:-}" == "--first-run" ]]; then
+    if [[ -e "$mark_file" ]]; then
+        exit 0
+    fi
+    set -- --launch --mark
+fi
+
+if [[ "${1:-}" == "--launch" ]]; then
+    mark_after=0
+    [[ "${2:-}" == "--mark" ]] && mark_after=1
+    if command -v kitty >/dev/null 2>&1; then
+        if ((mark_after)); then
+            exec kitty --class dotfles-welcome --title "dotfles // welcome" -e "$0" --inside --mark
+        fi
+        exec kitty --class dotfles-welcome --title "dotfles // welcome" -e "$0" --inside
+    fi
+    if command -v hyprctl >/dev/null 2>&1; then
+        hyprctl notify -1 9000 "rgb(bb9af7)" \
+            "dotfles // SUPER+RETURN terminal • SUPER+SPACE launcher • SUPER+SHIFT+W keybinds" \
+            >/dev/null 2>&1 && ((mark_after)) && mark_seen
+    fi
+    exit 0
+fi
+
+if [[ "${1:-}" == "--inside" ]]; then
+    shift
+    if [[ "${1:-}" == "--mark" ]]; then
+        mark_seen
+        shift
+    fi
+fi
+
+# If this was started without a terminal, open one.
+if [[ ! -t 1 ]]; then
+    if command -v kitty >/dev/null 2>&1; then
+        exec kitty --class dotfles-welcome --title "dotfles // welcome" -e "$0" --inside
+    fi
+    exit 0
+fi
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    R=$'\033[0m'; B=$'\033[1m'; D=$'\033[2m'
+    P=$'\033[38;5;141m'; BL=$'\033[38;5;75m'; CY=$'\033[38;5;116m'
+    GR=$'\033[38;5;114m'; YL=$'\033[38;5;179m'; GY=$'\033[38;5;243m'
+else
+    R=''; B=''; D=''; P=''; BL=''; CY=''; GR=''; YL=''; GY=''
+fi
+
+clear 2>/dev/null || true
+
+printf '\n'
+printf '%s\n' "${P}${B}   ██████╗  ██████╗ ████████╗███████╗██╗     ███████╗███████╗${R}"
+printf '%s\n' "${P}${B}   ██╔══██╗██╔═══██╗╚══██╔══╝██╔════╝██║     ██╔════╝██╔════╝${R}"
+printf '%s\n' "${BL}${B}   ██║  ██║██║   ██║   ██║   █████╗  ██║     █████╗  ███████╗${R}"
+printf '%s\n' "${BL}${B}   ██║  ██║██║   ██║   ██║   ██╔══╝  ██║     ██╔══╝  ╚════██║${R}"
+printf '%s\n' "${CY}${B}   ██████╔╝╚██████╔╝   ██║   ██║     ███████╗███████╗███████║${R}"
+printf '%s\n' "${CY}${B}   ╚═════╝  ╚═════╝    ╚═╝   ╚═╝     ╚══════╝╚══════╝╚══════╝${R}"
+printf '\n'
+printf '   %sWelcome to your new desktop.%s  %sMochii // dotfles%s\n' "${B}" "${R}" "${P}" "${R}"
+printf '   %sHyprland • Fish • Kitty • Waybar • Neovim • Yazi%s\n' "${GY}" "${R}"
+printf '   %s%s%s\n' "${D}" "$(uname -sr)  •  ${USER}@$(hostname)" "${R}"
+printf '\n'
+
+printf '%s╭─ Keybinds %s%s\n' "${P}" "$(printf '─%.0s' {1..50})" "${R}"
+print_bind() {
+    printf '  %s%-22s%s %s\n' "${CY}" "$1" "${R}" "$2"
+}
+print_bind "SUPER + Return"        "Terminal (kitty)"
+print_bind "SUPER + Space"         "Launcher (fuzzel)"
+print_bind "SUPER + E"             "File manager (yazi)"
+print_bind "SUPER + Q"             "Close window"
+print_bind "SUPER + F"             "Fullscreen"
+print_bind "SUPER + V"             "Toggle floating"
+print_bind "SUPER + S"             "Scratchpad"
+print_bind "SUPER + L"             "Lock screen"
+print_bind "SUPER + 1..0"          "Switch workspace"
+print_bind "SUPER + Shift + 1..0"  "Move window to workspace"
+print_bind "SUPER + Arrows"        "Focus window"
+print_bind "SUPER + Drag"          "Move / resize with mouse"
+print_bind "SUPER + P / J"         "Pseudo-tile / toggle split"
+print_bind "SUPER + ALT + H/J/K/L" "Focus window (vim keys)"
+print_bind "SUPER + Shift + S"     "Screenshot a region"
+print_bind "SUPER + Shift + R"     "Reload Hyprland"
+print_bind "SUPER + Shift + W"     "Show this welcome screen"
+print_bind "SUPER + Shift + D"     "Run dotfles-doctor"
+print_bind "ALT + [ / ]"           "Volume down / up"
+print_bind "ALT + M"               "Mute"
+printf '%s╰%s%s\n' "${P}" "$(printf '─%.0s' {1..59})" "${R}"
+
+printf '\n%s╭─ Post-install checklist %s%s\n' "${P}" "$(printf '─%.0s' {1..38})" "${R}"
+printf '  %s1.%s Log out and choose %sHyprland%s in your display manager.\n' "${GR}" "${R}" "${B}" "${R}"
+printf '  %s2.%s Edit %s~/.config/hypr/user.lua%s for monitors, keyboard, and binds.\n' "${GR}" "${R}" "${CY}" "${R}"
+printf '  %s3.%s Run %sdotfles-doctor%s to check packages and fonts.\n' "${GR}" "${R}" "${CY}" "${R}"
+printf '  %s4.%s Read %s%s/POST_INSTALL.md%s\n' "${GR}" "${R}" "${CY}" "${DOCS}" "${R}"
+printf '  %s5.%s Re-run %s./setup.sh%s to update; your user.lua is preserved.\n' "${GR}" "${R}" "${CY}" "${R}"
+printf '%s╰%s%s\n' "${P}" "$(printf '─%.0s' {1..59})" "${R}"
+
+printf '\n%s  Tip: SUPER+SHIFT+W opens this screen any time.%s\n\n' "${GY}" "${R}"
+
+printf '%sPress any key to close...%s' "${D}" "${R}"
+read -r -n 1 -s || true
+printf '\n'

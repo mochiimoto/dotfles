@@ -1,0 +1,25 @@
+# dotfles // mako
+# Tokyo Night notification styling
+
+font=JetBrainsMono Nerd Font 10
+background-color=#1a1b26ee
+text-color=#c0caf5
+border-color=#bb9af7
+border-size=2
+border-radius=0
+padding=12
+margin=12
+width=360
+height=140
+max-visible=5
+anchor=top-right
+default-timeout=8000
+group-by=app-name
+layer=overlay
+
+[urgency=low]
+border-color=#3b4261
+
+[urgency=critical]
+border-color=#f7768e
+default-timeout=0

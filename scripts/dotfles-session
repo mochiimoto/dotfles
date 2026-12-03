@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Mochii // dotfles // session helper
+# Starts the small background pieces a Hyprland session needs, but only when
+# they are installed and not already running. Safe to run more than once.
+#   - polkit authentication agent (password prompts for GUI apps)
+#   - PipeWire + WirePlumber on systems without systemd (e.g. Artix/OpenRC)
+#   - nm-applet tray icon
+set -u
+
+have()    { command -v "$1" >/dev/null 2>&1; }
+running() { pgrep -x "$1" >/dev/null 2>&1; }
+has_systemd() { [[ -d /run/systemd/system ]]; }
+
+start_bg() {
+    local name="$1"
+    shift
+    have "$1" || return 0
+    running "$name" && return 0
+    "$@" >/dev/null 2>&1 &
+}
+
+# ---- polkit agent ------------------------------------------------------
+start_polkit_agent() {
+    local candidate
+    local candidates=(
+        /usr/lib/hyprpolkitagent/hyprpolkitagent
+        /usr/libexec/hyprpolkitagent
+        /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+        /usr/libexec/polkit-gnome-authentication-agent-1
+        /usr/lib/mate-polkit/polkit-mate-authentication-agent-1
+        /usr/lib/polkit-kde-authentication-agent-1
+        /usr/libexec/kf6/polkit-kde-authentication-agent-1
+    )
+
+    running hyprpolkitagent && return 0
+    running polkit-gnome-au && return 0
+
+    if has_systemd && have systemctl; then
+        systemctl --user start hyprpolkitagent.service >/dev/null 2>&1 && return 0
+    fi
+
+    if have hyprpolkitagent; then
+        hyprpolkitagent >/dev/null 2>&1 &
+        return 0
+    fi
+
+    for candidate in "${candidates[@]}"; do
+        if [[ -x "$candidate" ]]; then
+            "$candidate" >/dev/null 2>&1 &
+            return 0
+        fi
+    done
+}
+
+# ---- audio on non-systemd systems --------------------------------------
+start_audio_without_systemd() {
+    has_systemd && return 0
+    have pipewire || return 0
+
+    start_bg pipewire pipewire
+    sleep 0.5
+    start_bg wireplumber wireplumber
+    start_bg pipewire-pulse pipewire-pulse
+}
+
+start_polkit_agent
+start_audio_without_systemd
+start_bg nm-applet nm-applet --indicator
+
+exit 0

@@ -1,0 +1,110 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 4,
+
+    "modules-left": [
+        "custom/dotfles",
+        "hyprland/workspaces",
+        "custom/sep",
+        "mpris"
+    ],
+    "modules-center": [
+        "hyprland/window"
+    ],
+    "modules-right": [
+        "wireplumber",
+        "custom/sep",
+        "cpu",
+        "custom/sep",
+        "memory",
+        "custom/sep",
+        "disk",
+        "custom/sep",
+        "network",
+        "custom/sep",
+        "clock",
+        "custom/sep",
+        "tray"
+    ],
+
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "all-outputs": true,
+        "disable-scroll": true,
+        "warp-on-scroll": false,
+        "persistent-workspaces": {
+            "*": 10
+        }
+    },
+
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 60
+    },
+
+    "custom/dotfles": {
+        "format": "dotfles/",
+        "tooltip": false,
+        "on-click": "~/.local/bin/dotfles-welcome --launch"
+    },
+
+    "mpris": {
+        "format": " {artist} - {title}",
+        "format-paused": "󰐊 {artist} - {title}",
+        "max-length": 45,
+        "tooltip": true
+    },
+
+    "wireplumber": {
+        "format": "Vol: {volume}%",
+        "format-muted": "Muted",
+        "on-click": "pavucontrol"
+    },
+
+    "tray": {
+        "spacing": 10
+    },
+
+    "clock": {
+        "format": "{:%I:%M %p}",
+        "format-alt": "{:%Y-%m-%d}",
+        "tooltip": false
+    },
+
+    "cpu": {
+        "format": "CPU: {usage}%",
+        "interval": 2,
+        "tooltip": false
+    },
+
+    "memory": {
+        "format": "RAM: {used}GiB",
+        "interval": 5
+    },
+
+    "disk": {
+        "interval": 10,
+        "path": "/",
+        "format": "Disk: {free}"
+    },
+
+    "network": {
+        "format-wifi": "Wi-Fi: {essid}",
+        "format-ethernet": "Ethernet",
+        "format-disconnected": "Offline",
+        "tooltip-format": "{ifname} via {gwaddr}"
+    },
+
+    "custom/sep": {
+        "format": "|",
+        "interval": "once"
+    }
+
+    // Optional modules:
+    // "battery": { "format": "Bat: {capacity}%", "states": { "warning": 30, "critical": 15 } }
+    // "bluetooth": { "format": "BT", "format-disabled": "" }
+    // "custom/cpucat": { "exec": "~/.config/waybar/scripts/run-catloop.sh", "format": "{}", "restart-interval": 5 }
+}

@@ -1,0 +1,48 @@
+[mgr]
+cwd = { fg = "#A9B1D6" }
+
+hovered = { fg = "#1A1B26", bg = "#A9B1D6", bold = true }
+preview_hovered = { underline = true }
+
+find_keyword = { fg = "#E0AF68", bold = true }
+find_position = { fg = "#BB9AF7", italic = true }
+
+marker_selected = { fg = "#9ECE6A", bg = "#9ECE6A" }
+marker_copied = { fg = "#E0AF68", bg = "#E08F68" }
+marker_cut = { fg = "#F7768E", bg = "#F7768E" }
+
+tab_active = { fg = "#1A1B26", bg = "#BB9AF7" }
+tab_inactive = { fg = "#A9B1D6", bg = "#24283B" }
+
+border_symbol = "|"
+border_style = { fg = "#414868" }
+
+[status]
+separator_open = ""
+separator_close = ""
+
+overall = { fg = "#A9B1D6", bg = "#24283B" }
+progress_label = { fg = "#1A1B26", bg = "#7AA2F7", bold = true }
+progress_normal = { fg = "#7AA2F7", bg = "#24283B" }
+progress_error = { fg = "#F7768E", bg = "#24283B" }
+
+[select]
+border = { fg = "#BB9AF7" }
+active = { fg = "#BB9AF7", bold = true }
+inactive = { fg = "#A9B1D6" }
+
+[input]
+border = { fg = "#24283B" }
+title = { fg = "#BB9AF7" }
+value = { fg = "#A9B1D6" }
+selected = { reversed = true }
+
+[which]
+mask = { bg = "#24283B" }
+cand = { fg = "#7AA2F7" }
+rest = { fg = "#565F89" }
+desc = { fg = "#BB9AF7" }
+separator = "  "
+separator_style = { fg = "#414868" }
+
+ 

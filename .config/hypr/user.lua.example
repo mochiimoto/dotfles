@@ -1,0 +1,63 @@
+-- =========================================================
+-- Mochii // dotfles // user overrides
+-- =========================================================
+-- This is the only Hyprland file you need to edit for your own setup.
+-- Created once from user.lua.example; re-running setup.sh never overwrites it.
+--
+-- Find monitor names with:   hyprctl monitors all
+-- Find keyboard names with:  hyprctl devices
+-- =========================================================
+
+return {
+    -- Programs -------------------------------------------------
+    terminal     = "kitty",
+    file_manager = "kitty -e yazi",
+    menu         = "fuzzel",
+    lock         = "hyprlock",
+
+    -- Keyboard -------------------------------------------------
+    keyboard = {
+        layout  = "us",
+        variant = "",
+        options = "",
+    },
+
+    -- Monitors -------------------------------------------------
+    -- Leave this list empty to auto-place every monitor.
+    -- Example:
+    -- { output = "DP-1", mode = "1920x1080@240", position = "0x0", scale = 1 },
+    monitors = {
+        -- { output = "DP-1", mode = "preferred", position = "auto", scale = 1 },
+    },
+
+    -- Cursor ---------------------------------------------------
+    cursor = {
+        theme = "Adwaita",
+        size  = 24,
+    },
+
+    -- Touchpad -------------------------------------------------
+    touchpad = {
+        natural_scroll = false,
+        tap_to_click   = true,
+    },
+
+    -- First-login welcome window -------------------------------
+    -- Shows the keybind cheat sheet and post-install checklist.
+    welcome = true,
+
+    -- Autostart -------------------------------------------------
+    -- Remove entries you do not use, or append your own.
+    autostart = {
+        "waybar",
+        "mako",
+        "~/.local/bin/dotfles-session",
+        "~/.local/bin/velocity-wallpaper-cycle",
+    },
+
+    -- Extra keybinds -------------------------------------------
+    -- Each entry runs a shell command. Add as many as you like.
+    -- { mods = "SUPER", key = "B", command = "firefox" },
+    custom_binds = {
+    },
+}

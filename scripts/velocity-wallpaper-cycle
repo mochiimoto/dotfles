@@ -1,0 +1,91 @@
+#!/bin/sh
+# Mochii // dotfles // wallpaper cycle
+# Rotates through the installed wallpapers (including the optional/ set).
+# Backend: awww or swww when installed, otherwise swaybg.
+set -u
+
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dotfles"
+CURRENT="$CACHE/current-wallpaper"
+INTERVAL="${WALLPAPER_INTERVAL:-900}"
+
+# DOTFLES_WALLPAPERS is the documented name; DOTFILES_WALLPAPERS is accepted too.
+CUSTOM_DIR="${DOTFLES_WALLPAPERS:-${DOTFILES_WALLPAPERS:-}}"
+
+if [ -n "$CUSTOM_DIR" ] && [ -d "$CUSTOM_DIR" ]; then
+    WALLPAPERS="$CUSTOM_DIR"
+elif [ -d "$HOME/Pictures/Wallpapers/dotfles" ]; then
+    WALLPAPERS="$HOME/Pictures/Wallpapers/dotfles"
+elif [ -d "$SCRIPT_DIR/../wallpapers" ]; then
+    WALLPAPERS="$SCRIPT_DIR/../wallpapers"
+else
+    echo "dotfles: no wallpaper directory found." >&2
+    exit 0
+fi
+
+if command -v awww >/dev/null 2>&1; then
+    BACKEND="awww"
+    DAEMON="awww-daemon"
+elif command -v swww >/dev/null 2>&1; then
+    BACKEND="swww"
+    DAEMON="swww-daemon"
+elif command -v swaybg >/dev/null 2>&1; then
+    BACKEND="swaybg"
+    DAEMON=""
+else
+    echo "dotfles: install swaybg (or awww/swww) to use wallpapers." >&2
+    exit 0
+fi
+
+mkdir -p "$CACHE"
+LIST="$CACHE/wallpaper-list.$$"
+OLD_PID=""
+
+cleanup() {
+    [ -n "$OLD_PID" ] && kill "$OLD_PID" 2>/dev/null
+    rm -f "$LIST"
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+
+# Start the awww/swww daemon once if it is not already answering.
+if [ -n "$DAEMON" ] && ! "$BACKEND" query >/dev/null 2>&1; then
+    if command -v "$DAEMON" >/dev/null 2>&1; then
+        "$DAEMON" >/dev/null 2>&1 &
+        sleep 1
+    fi
+fi
+
+set_wallpaper() {
+    img="$1"
+    case "$BACKEND" in
+        swaybg)
+            swaybg -i "$img" -m fill >/dev/null 2>&1 &
+            new_pid=$!
+            sleep 1
+            [ -n "$OLD_PID" ] && kill "$OLD_PID" 2>/dev/null
+            OLD_PID="$new_pid"
+            ;;
+        *)
+            "$BACKEND" img "$img" >/dev/null 2>&1 || true
+            ;;
+    esac
+}
+
+find "$WALLPAPERS" -maxdepth 2 -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) |
+    sort >"$LIST"
+
+if [ ! -s "$LIST" ]; then
+    echo "dotfles: no images found in $WALLPAPERS" >&2
+    exit 0
+fi
+
+while [ -s "$LIST" ]; do
+    while IFS= read -r wallpaper; do
+        [ -n "$wallpaper" ] || continue
+        ln -sfn "$wallpaper" "$CURRENT"
+        set_wallpaper "$wallpaper"
+        sleep "$INTERVAL"
+    done <"$LIST"
+done

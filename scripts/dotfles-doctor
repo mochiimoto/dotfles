@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+# Mochii // dotfles // doctor
+# Checks the commands, fonts, and files that the desktop configs expect.
+set -u
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    R=$'\033[0m'; B=$'\033[1m'; D=$'\033[2m'
+    P=$'\033[38;5;141m'; GR=$'\033[38;5;114m'
+    YL=$'\033[38;5;179m'; RD=$'\033[38;5;203m'; GY=$'\033[38;5;243m'
+else
+    R=''; B=''; D=''; P=''; GR=''; YL=''; RD=''; GY=''
+fi
+
+FAILS=0
+WARNS=0
+
+ok()   { printf '  %s✔%s %s\n' "$GR" "$R" "$*"; }
+warn() { printf '  %s!%s %s\n' "$YL" "$R" "$*"; WARNS=$((WARNS + 1)); }
+bad()  { printf '  %s✖%s %s\n' "$RD" "$R" "$*"; FAILS=$((FAILS + 1)); }
+section() { printf '\n%s%s%s\n' "$P" "$*" "$R"; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+short_path() {
+    local p="${1:-}"
+    if [[ "$p" == "$HOME"/* ]]; then
+        # shellcheck disable=SC2088
+        printf '~/%s' "${p#"$HOME"/}"
+    else
+        printf '%s' "$p"
+    fi
+}
+
+check_cmd() {
+    local cmd="${1:-}"
+    local hint="${2:-}"
+    if have "$cmd"; then
+        ok "$cmd"
+    else
+        bad "missing: $cmd${hint:+  ($hint)}"
+    fi
+}
+
+check_any() {
+    local label="${1:-}"
+    shift || true
+    local cmd
+    for cmd in "$@"; do
+        if have "$cmd"; then
+            ok "$label (found: $cmd)"
+            return 0
+        fi
+    done
+    bad "missing: $label (tried: $*)"
+}
+
+check_any_optional() {
+    local label="${1:-}"
+    shift || true
+    local cmd
+    for cmd in "$@"; do
+        if have "$cmd"; then
+            ok "$label (found: $cmd)"
+            return 0
+        fi
+    done
+    warn "optional: $label not found (tried: $*)"
+}
+
+check_file() {
+    local file="${1:-}"
+    if [[ -e "$file" ]]; then
+        ok "$(short_path "$file")"
+    else
+        bad "missing: $(short_path "$file")"
+    fi
+}
+
+detect_pm() {
+    if have moss; then printf 'moss'
+    elif have rpm-ostree; then printf 'rpm-ostree'
+    elif have pacman; then printf 'pacman'
+    elif have dnf; then printf 'dnf'
+    elif have apt-get; then printf 'apt'
+    elif have apk; then printf 'apk'
+    elif have emerge; then printf 'emerge'
+    else printf 'unknown'
+    fi
+}
+
+PM="$(detect_pm)"
+if have doas; then PRIV="doas"; else PRIV="sudo"; fi
+
+printf '\n'
+printf '%sMochii // dotfles doctor%s\n' "$P$B" "$R"
+printf '%sCommands, fonts, and files used by the desktop config%s\n' "$D" "$R"
+
+section "Desktop"
+check_cmd Hyprland "compositor"
+check_cmd hyprctl "Hyprland control"
+check_cmd waybar "status bar"
+check_cmd mako "notifications"
+check_cmd hyprlock "lock screen"
+check_any_optional "wallpaper backend" awww swww swaybg
+
+section "Terminal and shell"
+check_cmd fish "shell"
+check_cmd kitty "terminal"
+check_cmd nvim "editor"
+check_cmd yazi "file manager"
+check_cmd fuzzel "launcher"
+check_cmd fastfetch "system info"
+
+section "Desktop utilities"
+check_cmd grim "screenshots"
+check_cmd slurp "region selection"
+check_cmd wl-copy "clipboard"
+check_cmd wpctl "audio"
+check_cmd playerctl "media keys"
+check_cmd brightnessctl "brightness keys"
+check_cmd zoxide "directory jumping"
+check_cmd tree "fish ls/ll aliases"
+check_cmd bc "Waybar animation scripts"
+
+section "Session services"
+polkit_found=0
+for agent in hyprpolkitagent \
+    /usr/lib/hyprpolkitagent/hyprpolkitagent /usr/libexec/hyprpolkitagent \
+    /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
+    /usr/libexec/polkit-gnome-authentication-agent-1 \
+    /usr/lib/mate-polkit/polkit-mate-authentication-agent-1; do
+    if have "$agent" || [[ -x "$agent" ]]; then polkit_found=1; break; fi
+done
+if ((polkit_found)); then
+    ok "polkit authentication agent"
+else
+    warn "no polkit authentication agent found (GUI password prompts will not work)"
+fi
+
+if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if pgrep -x pipewire >/dev/null 2>&1 && pgrep -x wireplumber >/dev/null 2>&1; then
+        ok "PipeWire and WirePlumber are running"
+    else
+        warn "PipeWire/WirePlumber are not running (start them, or see docs/TROUBLESHOOTING.md)"
+    fi
+    if pgrep -x waybar >/dev/null 2>&1; then ok "waybar is running"; else warn "waybar is not running"; fi
+    if pgrep -x mako >/dev/null 2>&1; then ok "mako is running"; else warn "mako is not running"; fi
+else
+    printf '  %s-%s run this inside Hyprland to check running services\n' "$GY" "$R"
+fi
+
+section "Fonts"
+if have fc-list; then
+    if fc-list 2>/dev/null | grep -qi 'JetBrainsMono Nerd'; then
+        ok "JetBrainsMono Nerd Font"
+    else
+        warn "JetBrainsMono Nerd Font not found (icons will be boxes; see docs/POST_INSTALL.md)"
+    fi
+else
+    warn "fontconfig tools not found (fc-list)"
+fi
+
+section "Configuration files"
+check_file "$HOME/.config/hypr/hyprland.lua"
+check_file "$HOME/.config/hypr/user.lua"
+check_file "$HOME/.config/waybar/config.jsonc"
+check_file "$HOME/.config/kitty/kitty.conf"
+check_file "$HOME/.config/fish/config.fish"
+check_file "$HOME/.local/bin/velocity-wallpaper-cycle"
+check_file "$HOME/.local/bin/dotfles-session"
+check_file "$HOME/.local/bin/dotfles-welcome"
+
+section "Wallpapers and docs"
+if [[ -d "$HOME/Pictures/Wallpapers/dotfles" ]]; then
+    count="$(find "$HOME/Pictures/Wallpapers/dotfles" -maxdepth 2 -type f 2>/dev/null | wc -l | tr -d ' ')"
+    if [[ "$count" -gt 0 ]]; then
+        ok "$count wallpaper(s) in ~/Pictures/Wallpapers/dotfles"
+    else
+        warn "wallpaper folder is empty"
+    fi
+else
+    warn "missing: ~/Pictures/Wallpapers/dotfles"
+fi
+check_file "$HOME/.local/share/dotfles/docs/POST_INSTALL.md"
+
+section "Login shell"
+if [[ "${SHELL:-}" == *fish ]]; then
+    ok "login shell is fish"
+else
+    warn "login shell is not fish (current: ${SHELL:-unknown}); fix with: chsh -s \"\$(command -v fish)\""
+fi
+
+printf '\n'
+if ((FAILS == 0 && WARNS == 0)); then
+    printf '%sAll checks passed.%s\n\n' "$GR" "$R"
+elif ((FAILS == 0)); then
+    printf '%sNo hard failures, but %d warning(s).%s\n\n' "$YL" "$WARNS" "$R"
+else
+    printf '%s%d failure(s), %d warning(s).%s\n' "$RD" "$FAILS" "$WARNS" "$R"
+    case "$PM" in
+        pacman)     hint="$PRIV pacman -S <package>" ;;
+        dnf)        hint="$PRIV dnf install <package>" ;;
+        rpm-ostree) hint="$PRIV rpm-ostree install <package>   (then reboot)" ;;
+        apt)        hint="$PRIV apt-get install <package>" ;;
+        apk)        hint="$PRIV apk add <package>" ;;
+        emerge)     hint="$PRIV emerge <category/package>" ;;
+        moss)       hint="$PRIV moss package add <package>" ;;
+        *)          hint="" ;;
+    esac
+    if [[ -n "$hint" ]]; then
+        printf '  %sInstall missing tools with: %s%s\n' "$GY" "$hint" "$R"
+    else
+        printf '  %sUse your distro package manager to install the missing tools.%s\n' "$GY" "$R"
+    fi
+    printf '  %sSee ~/.local/share/dotfles/docs/TROUBLESHOOTING.md%s\n\n' "$GY" "$R"
+    exit 1
+fi
